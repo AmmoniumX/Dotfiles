@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Pick a niri window with rofi and focus it.
+theme="$HOME/.config/rofi/themes/solarized-space.rasi"
+
+# Application directories in XDG precedence order (user first).
+dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/applications")
+IFS=: read -ra sys <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for d in "${sys[@]}"; do dirs+=("$d/applications"); done
+
+# Map lowercased desktop-file ID and StartupWMClass to [Name, Icon].
+apps=$(find "${dirs[@]}" -name '*.desktop' 2>/dev/null | xargs -d '\n' awk '
+    FNR == 1 { flush(); id = FILENAME; sub(/.*\//, "", id); sub(/\.desktop$/, "", id)
+               sec = 0; name = icon = wm = "" }
+    /^\[/    { sec = ($0 == "[Desktop Entry]"); next }
+    sec && /^Name=/           && name == "" { name = substr($0, 6) }
+    sec && /^Icon=/           && icon == "" { icon = substr($0, 6) }
+    sec && /^StartupWMClass=/ && wm == ""   { wm = substr($0, 16) }
+    function flush() {
+        if (id == "" || name == "") return
+        print tolower(id) "\t" name "\t" icon
+        if (wm != "") print tolower(wm) "\t" name "\t" icon
+    }
+    END { flush() }
+' | jq -Rn 'reduce (inputs | split("\t")) as [$k, $n, $i] ({}; .[$k] //= [$n, $i])')
+
+ws=$(niri msg -j workspaces)
+
+id=$(niri msg -j windows | jq -r --argjson ws "$ws" --argjson apps "$apps" '
+    ($ws | map({(.id|tostring): .idx}) | add) as $idx
+    | sort_by(.workspace_id, (.layout.pos_in_scrolling_layout // [0])[0])
+    | .[]
+    | (.app_id // "") as $a
+    | ($apps[$a | ascii_downcase] // [$a, $a]) as [$name, $icon]
+    | "\(.id)\t \($name): \(.title // "")\u0000icon\u001f\($icon)"
+' | rofi -dmenu -i -p Windows -show-icons \
+        -display-columns 2 -display-column-separator '\t' \
+        -theme "$theme" | cut -f1)
+
+[ -n "$id" ] && niri msg action focus-window --id "$id"

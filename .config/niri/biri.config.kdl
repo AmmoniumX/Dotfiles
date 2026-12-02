@@ -483,6 +483,7 @@ binds {
     Mod+V hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | rofi -dmenu -theme $HOME/.config/rofi/themes/solarized-space.rasi -p Clipboard | cliphist decode | ifne wl-copy"; }
     Mod+K hotkey-overlay-title="Color Picker" { spawn-sh "hyprpicker | wl-copy";  }
     Mod+Period hotkey-overlay-title="Open Emoji Picker" { spawn "smirk-toggle"; }
+    Mod+Control+Tab hotkey-overlay-title="Switch windows" { spawn "~/.config/biri/scripts/window-switcher"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
