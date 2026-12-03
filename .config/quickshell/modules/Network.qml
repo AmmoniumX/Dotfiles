@@ -31,7 +31,7 @@ ModuleItem {
 
     Process {
         id: guiProc
-        command: ["nm-wifi-gui"]
+        command: ["nm-wayland"]
     }
 
     onClicked: guiProc.startDetached()

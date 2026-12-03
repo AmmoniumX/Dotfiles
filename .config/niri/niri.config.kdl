@@ -389,7 +389,15 @@ window-rule {
 window-rule {
     match app-id="nm-connection-editor"
     match app-id="com.jon.nmwifigui"
+    match app-id="org.nm-wayland"
     open-floating true
+}
+
+// Audio control panel(s)
+window-rule {
+    match app-id="pavucontrol"
+    match app-id="org.pulseaudio.pavucontrol"
+    open-floating false
 }
 
 // Emoji picker(s)
