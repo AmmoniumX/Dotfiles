@@ -20,7 +20,6 @@ QtObject {
     readonly property string keyboard: ""
     readonly property string clock: ""
 
-    // Media glyphs, matching the ones used by ../serpantinum's MediaWidget.
     readonly property string mediaNote: "󰎈"
     readonly property string mediaPrev: "󰒮"
     readonly property string mediaPlay: "󰐊"
