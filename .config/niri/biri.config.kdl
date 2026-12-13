@@ -1,5 +1,4 @@
 include "shaders/close/close-fade.kdl"
-include "include/picture-in-picture.kdl"
 
 // This config is in the KDL format: https://kdl.dev
 // "/-" comments out the following node.
@@ -418,7 +417,17 @@ window-rule {
     default-floating-position x=0 y=0 relative-to="bottom-right"
 }
 
-// Specific rules
+// Browser Picture-In-Picture windows
+window-rule {
+    // Matches Firefox and Chromium-based browsers (Helium)
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id="" title="^Picture-in-picture$"
+    open-floating true
+    open-sticky true
+    float-above-fullscreen true
+}
+
+// Override proton UIPlatform window to not steal focus when opening from a game.
 window-rule {
     match app-id="steam_proton" title="UIPlatform"
     open-focused false
@@ -753,7 +762,7 @@ binds {
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
 
-    Mod+P hotkey-overlay-title="Cycle picture-in-picture preset" { spawn "~/.config/biri/scripts/pip-cycle"; }
+    Mod+X { toggle-floating-windows; }
 }
 
 clipboard {
