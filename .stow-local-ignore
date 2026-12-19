@@ -20,3 +20,6 @@
 # Not dotfiles for $HOME: system configs (greetd, NetworkManager) belong in
 # /etc and are deployed by install.sh instead.
 ^/ignore$
+
+# Go source of the shortcut prompt daemon, built into ~/.local/bin instead.
+^/\.config/quickshell/global-shortcuts$

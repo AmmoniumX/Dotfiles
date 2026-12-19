@@ -261,4 +261,21 @@ else
     echo "Skipped."
 fi
 
+GLOBAL_SHORTCUTS_SRC="$_root_dir/.config/quickshell/global-shortcuts"
+GLOBAL_SHORTCUTS_BIN="$HOME/.local/bin/qs-global-shortcuts"
+
+if ask_confirm "Do you want to build and install the quickshell global shortcuts prompt daemon? (requires go)"; then
+    if ! command -v go >/dev/null 2>&1; then
+        echo "${COLOR_YELLOW}Skipped:${COLOR_RESET} go is not installed (e.g. 'sudo pacman -S go')."
+    else
+        echo "${COLOR_CYAN}Building ${GLOBAL_SHORTCUTS_BIN}...${COLOR_RESET}"
+        GLOBAL_SHORTCUTS_BUILD="$(mktemp -d)"
+        (cd "$GLOBAL_SHORTCUTS_SRC" && go build -trimpath -o "$GLOBAL_SHORTCUTS_BUILD/qs-global-shortcuts" .)
+        # install replaces the file instead of writing into it, so a running daemon does not fail with ETXTBSY.
+        /usr/bin/install -D -m 755 "$GLOBAL_SHORTCUTS_BUILD/qs-global-shortcuts" "$GLOBAL_SHORTCUTS_BIN"
+        rm -rf "$GLOBAL_SHORTCUTS_BUILD"
+        echo "Restart quickshell to pick up a rebuilt daemon."
+    fi
+fi
+
 echo "Installation complete."

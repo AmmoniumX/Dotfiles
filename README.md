@@ -27,3 +27,4 @@ Then, restart your shell or source the appropriate file (`.bashrc` or `.zshrc`).
 
 - [basecamp/omarchy](https://github.com/basecamp/omarchy): Fuzzy package install script
 - [MahdiMirzadeh/qbittorrent](https://github.com/MahdiMirzadeh/qbittorrent): Qbittorrent dracula theme
+- [DMS](https://github.com/duxlabs-dev/dux-shell): Global shortcuts portal prompt daemon (`.config/quickshell/global-shortcuts`, MIT)
