@@ -1,0 +1,22 @@
+{
+  "theme": {
+    "colorScheme": "/usr/share/color-schemes/BreezeDark.colors",
+    "iconTheme": "breeze-dark",
+    "style": "breeze",
+    "font": {
+      "family": "Sans Serif",
+      "size": 9,
+      "weight": -1
+    },
+    "fontFixed": {
+      "family": "monospace",
+      "size": 9,
+      "weight": -1
+    }
+  },
+  "misc": {
+    "menusHaveIcons": true,
+    "singleClickActivate": true,
+    "shortcutsForContextMenus": true
+  }
+}

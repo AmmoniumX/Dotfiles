@@ -131,10 +131,12 @@ chsh -s /usr/bin/fish
 ## Phase 6: Theming
 
 ```bash
-sudo apt install qt6ct qt5ct breeze-icon-theme breeze nwg-look adwaita-icon-theme
+sudo apt install breeze-icon-theme breeze nwg-look adwaita-icon-theme
 ```
 
-`environment.d` already sets `QT_QPA_PLATFORMTHEME=qt6ct` and `GTK_THEME=Adwaita:dark`.
+The Qt platform theme is [qtengine](https://github.com/kossLAN/qtengine), which isn't packaged for Ubuntu: build it from source following its README (it needs the KDE Frameworks dev packages for `kconfig`, `kcolorscheme` and `kiconthemes`, plus their Qt5 counterparts for Qt5 apps). Its config is `.config/qtengine/config.json`.
+
+`environment.d` already sets `QT_QPA_PLATFORMTHEME=qtengine` and `GTK_THEME=Adwaita:dark`.
 
 ## Phase 7: Applications
 

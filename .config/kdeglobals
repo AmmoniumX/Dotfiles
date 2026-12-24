@@ -155,14 +155,14 @@ Theme=breeze-dark
 LookAndFeelPackage=org.kde.breezedark.desktop
 contrast=4
 frameContrast=0.2
-widgetStyle=qt6ct-style
+widgetStyle=Breeze
 
 [KFileDialog Settings]
 Allow Expansion=false
 Automatically select filename extension=true
 Breadcrumb Navigation=false
 Decoration position=2
-Preview Width=223
+Preview Width=140
 Show Full Path=false
 Show Inline Previews=true
 Show Preview=true
