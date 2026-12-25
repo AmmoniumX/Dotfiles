@@ -1,9 +1,10 @@
 import "../"
+import "../services"
 
 ModuleItem {
     id: root
 
-    property string layout: ""
+    readonly property string layout: KeyboardService.layout
 
     Theme { id: theme }
     Icons { id: icons }
@@ -11,9 +12,4 @@ ModuleItem {
     interactive: false
     fg: theme.flamingo
     text: icons.keyboard + " " + layout
-
-    ScriptWatcher {
-        script: "keyboard.sh"
-        onLineReceived: (line) => root.layout = line
-    }
 }

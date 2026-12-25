@@ -1,11 +1,12 @@
 import Quickshell.Io
 import "../"
+import "../services"
 
 ModuleItem {
     id: root
 
-    property string state: "disconnected"
-    property string name: ""
+    readonly property string state: NetworkService.status
+    readonly property string name: NetworkService.name
 
     Theme { id: theme }
     Icons { id: icons }
@@ -19,15 +20,6 @@ ModuleItem {
     text: state === "wifi" ? icons.networkWifi + "  " + truncate(name)
         : state === "ethernet" ? icons.networkEthernet + "  Wired"
         : icons.networkDisconnected + "  Disconnected"
-
-    ScriptWatcher {
-        script: "network.sh"
-        onLineReceived: (line) => {
-            const parts = line.split("|");
-            root.state = parts[0] || "disconnected";
-            root.name = parts[1] || "";
-        }
-    }
 
     Process {
         id: guiProc

@@ -1,11 +1,12 @@
 import Quickshell.Io
 import "../"
+import "../services"
 
 ModuleItem {
     id: root
 
-    property int volume: 0
-    property bool muted: false
+    readonly property int volume: AudioService.volume
+    readonly property bool muted: AudioService.muted
 
     Theme { id: theme }
     Icons { id: icons }
@@ -14,15 +15,6 @@ ModuleItem {
     text: muted
         ? icons.volumeMuted + " muted"
         : (volume < 50 ? icons.volumeLow : icons.volumeHigh) + " " + String(volume).padStart(3, " ") + "%"
-
-    ScriptWatcher {
-        script: "pulseaudio.sh"
-        onLineReceived: (line) => {
-            const parts = line.split("|");
-            root.volume = parseInt(parts[0]) || 0;
-            root.muted = parts[1] === "true";
-        }
-    }
 
     Process {
         id: pavucontrolProc

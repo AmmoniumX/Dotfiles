@@ -1,12 +1,13 @@
 import QtQuick
 import "../"
+import "../services"
 
 ModuleItem {
     id: root
 
-    property bool present: false
-    property int capacity: 0
-    property string status: ""
+    readonly property bool present: BatteryService.present
+    readonly property int capacity: BatteryService.capacity
+    readonly property string status: BatteryService.status
     property bool charging: status === "Charging"
     property bool critical: present && capacity <= 15 && !charging
     property bool blinkOn: true
@@ -28,15 +29,5 @@ ModuleItem {
         running: root.critical
         repeat: true
         onTriggered: root.blinkOn = !root.blinkOn
-    }
-
-    ScriptWatcher {
-        script: "battery.sh"
-        onLineReceived: (line) => {
-            const parts = line.split("|");
-            root.present = parts[0] !== "";
-            root.capacity = parseInt(parts[0]) || 0;
-            root.status = parts[1] || "";
-        }
     }
 }

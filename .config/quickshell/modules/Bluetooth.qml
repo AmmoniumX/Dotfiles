@@ -1,19 +1,15 @@
 import Quickshell.Io
 import "../"
+import "../services"
 
 ModuleItem {
     id: root
 
-    property string state: "off"
+    readonly property string state: BluetoothService.status
 
     Icons { id: icons }
 
     text: icons.bluetooth + " " + (state === "connected" ? "on" : state)
-
-    ScriptWatcher {
-        script: "bluetooth.sh"
-        onLineReceived: (line) => root.state = line || "off"
-    }
 
     Process {
         id: blueberryProc
