@@ -121,10 +121,7 @@ cd "$_root_dir"
 
 # Stow's command-line --ignore matches path suffixes, not package-anchored paths.
 STOW_ARGS=(--no-folding -t "$HOME")
-INCLUDE_BIRI=false
-if ask_confirm "Do you want to include the biri (niri fork) configs?"; then
-    INCLUDE_BIRI=true
-else
+if ! ask_confirm "Do you want to include the biri (niri fork) configs?"; then
     STOW_ARGS+=(--ignore='/biri' --ignore='/biri\.config\.kdl' --ignore='/biri\.service\.d')
 fi
 
@@ -157,56 +154,28 @@ fi
 echo "${COLOR_CYAN}Running stow...${COLOR_RESET}"
 stow -v "${STOW_ARGS[@]}" .
 
-# greetd's config lives in /etc, not $HOME, so it's excluded from the stow
-# package (see .stow-local-ignore) and deployed here instead via sudo cp.
-# Files are world-readable (644), so reading the current /etc/greetd
-# contents for the backup diff doesn't need sudo - only writing does.
-GREETD_SRC="$_root_dir/ignore/greetd"
-GREETD_DST="/etc/greetd"
+# Overrides the PAM service packaged with Plasma Login Manager so logging in unlocks the oo7 keyring.
+PLM_PAM_SRC="$_root_dir/ignore/pam.d/plasmalogin"
+PLM_PAM_DST="/etc/pam.d/plasmalogin"
 
-# The greeter account is "greeter" on Arch and "_greetd" on Debian/Ubuntu.
-find_greeter_user() {
-    local u
-    for u in greeter _greetd; do
-        id -u "$u" >/dev/null 2>&1 && { echo "$u"; return 0; }
-    done
-    return 1
-}
-
-if ask_confirm "Do you want to deploy the greetd config to ${GREETD_DST}? (requires sudo)" && [ -d "$GREETD_SRC" ]; then
-    GREETER_USER="$(find_greeter_user)" || { echo "Error: no greetd greeter user found (is greetd installed?)" >&2; exit 1; }
-    declare -A GREETD_OWNERS=(
-        [config.toml]="root:root"
-        [environments]="root:root"
-        [gtkgreet.css]="$GREETER_USER:$GREETER_USER"
-    )
-
-    # Render distro- and choice-specific copies so the backup diff compares what is actually deployed.
-    GREETD_STAGE="$(mktemp -d)"
-    trap 'rm -rf "$GREETD_STAGE"' EXIT
-    cp "$GREETD_SRC"/* "$GREETD_STAGE"/
-    sed -i "s/^user = \"greeter\"$/user = \"$GREETER_USER\"/" "$GREETD_STAGE/config.toml"
-    if ! $INCLUDE_BIRI; then
-        sed -i '/^biri-session$/d' "$GREETD_STAGE/environments"
-    fi
-
-    echo "${COLOR_CYAN}Deploying greetd config to ${GREETD_DST} (greeter user: ${GREETER_USER})...${COLOR_RESET}"
-    for f in "${!GREETD_OWNERS[@]}"; do
-        src="$GREETD_STAGE/$f"
-        dst="$GREETD_DST/$f"
-        [ -f "$src" ] || continue
-
-        if [ -e "$dst" ] && ! /usr/bin/cmp -s "$src" "$dst"; then
-            backup_dest="$BACKUP_DIR/etc/greetd/$f"
-            echo "${COLOR_YELLOW}BACKUP:${COLOR_RESET} $dst -> $backup_dest"
+if ask_confirm "Do you want to deploy the Plasma Login Manager PAM config to ${PLM_PAM_DST}? (requires sudo)" && [ -f "$PLM_PAM_SRC" ]; then
+    if ! command -v plasmalogin >/dev/null 2>&1; then
+        echo "${COLOR_YELLOW}Skipped:${COLOR_RESET} plasma-login-manager is not installed (e.g. 'sudo pacman -S plasma-login-manager')."
+    elif ! [ -f /etc/pam.d/system-login ]; then
+        echo "${COLOR_YELLOW}Skipped:${COLOR_RESET} /etc/pam.d/system-login does not exist on this distro."
+    else
+        echo "${COLOR_CYAN}Installing ${PLM_PAM_DST}...${COLOR_RESET}"
+        if [ -e "$PLM_PAM_DST" ] && ! /usr/bin/cmp -s "$PLM_PAM_SRC" "$PLM_PAM_DST"; then
+            backup_dest="$BACKUP_DIR/etc/pam.d/$(basename "$PLM_PAM_DST")"
+            echo "${COLOR_YELLOW}BACKUP:${COLOR_RESET} $PLM_PAM_DST -> $backup_dest"
             mkdir -p "$(dirname "$backup_dest")"
-            /usr/bin/cp -p "$dst" "$backup_dest"
+            /usr/bin/cp -p "$PLM_PAM_DST" "$backup_dest"
         fi
-
-        sudo /usr/bin/cp "$src" "$dst"
-        sudo chown "${GREETD_OWNERS[$f]}" "$dst"
-        sudo chmod 644 "$dst"
-    done
+        sudo /usr/bin/install -D -m 644 -o root -g root "$PLM_PAM_SRC" "$PLM_PAM_DST"
+        if ! systemctl is-enabled --quiet plasmalogin.service; then
+            echo "To make it the login manager: sudo systemctl enable --force plasmalogin.service"
+        fi
+    fi
 fi
 
 # Arch's default polkit rule only treats "wheel" as admin, so this adds

@@ -17,7 +17,7 @@
 ^/GEMINI\.md$
 ^/\.claude/settings\.local\.json$
 
-# Not dotfiles for $HOME: system configs (greetd, NetworkManager) belong in
+# Not dotfiles for $HOME: system configs (PAM, NetworkManager) belong in
 # /etc and are deployed by install.sh instead.
 ^/ignore$
 

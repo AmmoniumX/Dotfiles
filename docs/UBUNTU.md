@@ -2,7 +2,7 @@
 
 How to get the niri desktop and apps from these dotfiles running on Ubuntu, in install order. The repo works on both Arch and Ubuntu; anything Arch-only (paru, CachyOS, the package-list script) is skipped here.
 
-**Target: Ubuntu 26.04 LTS or newer.** 24.04 is too old for parts of this setup: e.g. its `fzf` (0.44) lacks the `fzf --fish`/`--zsh` integration the shell configs use, and many Wayland tools are missing. Phases 1-6 were run end to end on Ubuntu 26.10 with the duxlabs PPA; Phase 7 and the greetd path in Phase 8 were not.
+**Target: Ubuntu 26.04 LTS or newer.** 24.04 is too old for parts of this setup: e.g. its `fzf` (0.44) lacks the `fzf --fish`/`--zsh` integration the shell configs use, and many Wayland tools are missing. Phases 1-6 were run end to end on Ubuntu 26.10 with the duxlabs PPA; Phase 7 was not.
 
 ---
 
@@ -32,8 +32,8 @@ cd ~/Projects/Dotfiles
 ```
 
 The `nnnnn` argument answers the prompts in order:
-- **biri configs:** `n` (skips stowing biri files and drops `biri-session` from greetd's environments).
-- **greetd, polkit, NetworkManager, delta:** `n` for now; they're revisited in later phases.
+- **biri configs:** `n` (skips stowing biri files).
+- **Plasma Login Manager, polkit, NetworkManager, delta:** `n` for now; they're revisited in later phases.
 
 The dry run lists stock files (e.g. `.bashrc`, `.profile`, `~/.config/niri/config.kdl`) that get moved to `.backups/<timestamp>/`. Stowing early means each app finds its config as soon as it's installed.
 
@@ -159,14 +159,7 @@ The Qt platform theme is [qtengine](https://github.com/kossLAN/qtengine), which 
 
 ## Phase 8: System configs (`ignore/`)
 
-1. **Login manager.** Either keep GDM (it already lists the Niri session), or switch to greetd:
-   ```bash
-   sudo apt install greetd cage gtkgreet   # apt policy gtkgreet first
-   sudo usermod -aG video _greetd
-   ./install.sh   # y to the greetd step
-   sudo systemctl disable gdm3 && sudo systemctl enable greetd
-   ```
-   `install.sh` detects Ubuntu's `_greetd` user (Arch uses `greeter`) and writes it into `config.toml` and the `gtkgreet.css` ownership.
+1. **Login manager:** keep GDM; it already lists the Niri session. Answer `n` to the Plasma Login Manager step, since its PAM config relies on Arch's `system-login` (`install.sh` skips it if that's missing).
 2. **Polkit rule:** optional; Ubuntu's admin group is already `sudo`.
 3. **NetworkManager dispatcher** (Wi-Fi off while ethernet is up): works unchanged; answer `y`.
 
