@@ -21,7 +21,7 @@ alias mv='mv -iv'
 alias cp='cp -riv'
 alias grep='grep --color=auto'
 if command -v paru &>/dev/null
-    alias sys-upgrade='paru -Syu --repo && paru -Syu --aur --upgrademenu'
+    alias sys-upgrade='paru -Syu --repo && paru -Syu --aur --upgrademenu && paru -Su --aur --localrepo'
 end
 if command -v apt &>/dev/null
     alias sys-upgrade='sudo apt update && sudo apt upgrade'

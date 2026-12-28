@@ -247,4 +247,38 @@ if ask_confirm "Do you want to build and install the quickshell global shortcuts
     fi
 fi
 
+# Packages built into this repo with 'paru -S --aur --localrepo' take priority over the other repos.
+AUR_REPO_NAME="aur-local"
+AUR_REPO_DIR="/var/lib/repo/$AUR_REPO_NAME"
+
+if ask_confirm "Do you want to add a local pacman repo for AUR packages that override other repos? (requires sudo, edits /etc/pacman.conf)"; then
+    if ! command -v repo-add >/dev/null 2>&1; then
+        echo "${COLOR_YELLOW}Skipped:${COLOR_RESET} pacman is not installed."
+    else
+        echo "${COLOR_CYAN}Creating ${AUR_REPO_DIR}...${COLOR_RESET}"
+        sudo /usr/bin/install -d -m 755 -o "$(id -u)" -g "$(id -g)" "$AUR_REPO_DIR"
+        # repo-add does not create a database without packages
+        if ! [ -e "$AUR_REPO_DIR/$AUR_REPO_NAME.db" ]; then
+            for ext in db files; do
+                bsdtar -czf "$AUR_REPO_DIR/$AUR_REPO_NAME.$ext.tar.gz" -T /dev/null
+                ln -sf "$AUR_REPO_NAME.$ext.tar.gz" "$AUR_REPO_DIR/$AUR_REPO_NAME.$ext"
+            done
+        fi
+        if ! pacman-conf --repo-list | /usr/bin/grep -qx "$AUR_REPO_NAME"; then
+            backup_dest="$BACKUP_DIR/etc/pacman.conf"
+            echo "${COLOR_YELLOW}BACKUP:${COLOR_RESET} /etc/pacman.conf -> $backup_dest"
+            mkdir -p "$(dirname "$backup_dest")"
+            /usr/bin/cp -p /etc/pacman.conf "$backup_dest"
+            awk -v name="$AUR_REPO_NAME" -v dir="$AUR_REPO_DIR" '
+                /^\[/ && !/^\[options\]/ && !added {
+                    printf "[%s]\nSigLevel = PackageOptional DatabaseOptional\nServer = file://%s\n\n", name, dir
+                    added = 1
+                }
+                { print }
+            ' "$backup_dest" | sudo tee /etc/pacman.conf >/dev/null
+        fi
+        echo "To add a package: paru -S --aur --localrepo <package>"
+    fi
+fi
+
 echo "Installation complete."
