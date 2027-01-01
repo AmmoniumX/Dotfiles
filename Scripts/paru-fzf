@@ -91,5 +91,4 @@ else
   paru -Su --repo || exit
   paru_install_pkgs || exit
   paru -Su --aur --upgrademenu || exit
-  paru -Su --aur --localrepo || exit
 fi
