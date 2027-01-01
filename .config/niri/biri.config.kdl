@@ -472,6 +472,11 @@ layer-rule {
     match namespace="^wallpaper$"
     place-within-backdrop true
 }
+// Disable screen capture for notifications
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screen-capture"
+}
 // Disable the workspace shadows in the overview.
 overview {
     workspace-shadow {
